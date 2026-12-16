@@ -5,6 +5,8 @@
 *.pem
 *.key
 kubeconfig*
+# Ansible — SSH ključ za lokalne servere
+infra/ansible/.ssh/
 
 # Python
 __pycache__/
