@@ -37,7 +37,7 @@ def test_search_by_ingredient(client):
     names = [r["name"] for r in client.get("/recipes", params={"ingredient": "JAJA"}).json()]
     assert names == ["Palačinke", "Omlet"]
     names = [r["name"] for r in client.get("/recipes", params={"ingredient": "sir"}).json()]
-    assert names == ["Omlet"]
+    assert names == ["Omlet", "Palačinke"]  # namjerno pogrešno
 
 
 def test_second_read_comes_from_cache(client):
