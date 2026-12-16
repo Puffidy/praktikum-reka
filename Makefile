@@ -1,4 +1,4 @@
-.PHONY: help check install test lint run cluster-up cluster-down
+.PHONY: help check install test lint run up down cluster-up cluster-down
 
 CLUSTER := praktikum
 
@@ -20,6 +20,12 @@ test:            ## Pokreni testove
 
 run:             ## Pokreni API lokalno bez Dockera (http://localhost:8000)
 	cd app && uvicorn main:app --reload --host 0.0.0.0 --port 8000
+
+up:              ## Digni cijeli stack (API + baza + Redis) u Dockeru
+	docker compose up -d --build --wait
+
+down:            ## Ugasi stack (podaci ostaju u volumenu)
+	docker compose down
 
 cluster-up:      ## Podigni lokalni kind cluster
 	kind create cluster --config kind/kind-config.yaml
