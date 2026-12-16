@@ -1,23 +1,57 @@
-# app/
+# app/ — Zbirka recepata
 
-Ovdje živi tvoja aplikacija. Placeholder (`main.py`) je minimalni FastAPI servis s `/` i `/health` endpointima — dovoljan da CI pipeline od prvog dana ima što testirati.
+FastAPI servis za recepte. Tri komponente:
 
-**Do 3. tjedna** zamijeni ga aplikacijom koju si odabrao s popisa projekata. Uvjeti:
+| Komponenta | Uloga |
+| --- | --- |
+| API (`main.py`) | CRUD recepata, pretraga po sastojku, najpopularniji recepti |
+| PostgreSQL | trajna pohrana recepata (tablica `recipes`, napravi se pri pokretanju) |
+| Redis | cache pojedinog recepta (`recipe:<id>`, TTL `CACHE_TTL`) i brojač pregleda (sorted set `recipes:views`) |
 
-- **3 komponente: API + baza + Redis** (worker, message queue i slično nisu uvjet),
-- **`/health`** endpoint koji provjerava vezu prema bazi i Redisu,
-- barem nekoliko testova koji se pokreću s `make test`.
+## Endpointi
 
-Jezik i framework biraš sam. Ako mijenjaš jezik, prilagodi `Makefile` i CI workflow.
+| Metoda i putanja | Što radi |
+| --- | --- |
+| `GET /` | poruka i verzija (`APP_VERSION`) |
+| `GET /health` | `200` ako rade baza i Redis, inače `503` s popisom što ne radi |
+| `POST /recipes` | novi recept: `{"name", "ingredients": [...], "instructions"}` |
+| `GET /recipes?ingredient=jaja` | svi recepti, ili samo oni s tim sastojkom |
+| `GET /recipes/popular?limit=5` | najgledaniji recepti s brojem pregleda |
+| `GET /recipes/{id}` | jedan recept; svaki poziv broji pregled; zaglavlje `X-Cache: HIT/MISS` |
+| `PUT /recipes/{id}` | izmjena recepta (briše ga iz cachea) |
+| `DELETE /recipes/{id}` | brisanje recepta (i iz cachea i iz brojača) |
 
-**Pokretanje placeholdera:** `make install` (jednom), `source .venv/bin/activate` (u svakom novom terminalu), `make run`. Ovisnosti aplikacije su u `requirements.txt`; `requirements-dev.txt` dodaje pytest i ruff za `make test` i `make lint` i ne ide u Docker image.
+Interaktivna dokumentacija: <http://localhost:8000/docs>.
 
-Svaki servis dobiva svoju podmapu kad ih bude više, npr.:
+## Kako radi cache
 
+1. `GET /recipes/{id}` prvo pita Redis. Ako je recept tamo → `X-Cache: HIT`.
+2. Ako nije, čita bazu, sprema JSON u Redis na `CACHE_TTL` sekundi → `X-Cache: MISS`.
+3. `PUT` i `DELETE` brišu ključ iz Redisa, pa sljedeće čitanje uvijek vidi novo stanje.
+4. Ako Redis ne radi, recepti se i dalje čitaju iz baze; samo `/recipes/popular` vraća `503`, a `/health` javlja `redis: fail`.
+
+## Pokretanje bez Dockera za API
+
+```bash
+cp .env.example .env
+docker run -d --name pg --env-file .env -p 5432:5432 postgres:16
+docker run -d --name redis -p 6379:6379 redis:7
+until docker exec pg pg_isready -h 127.0.0.1 -U app; do sleep 1; done
+
+make install && source .venv/bin/activate
+set -a && source .env && set +a
+make run
 ```
-app/
-  api/
-  worker/
+
+```bash
+curl localhost:8000/health
+curl -X POST localhost:8000/recipes -H 'content-type: application/json' \
+  -d '{"name":"Omlet","ingredients":["jaja","sir"],"instructions":"Ispeći."}'
+curl -i localhost:8000/recipes/1            # X-Cache: MISS, pa HIT
+curl -G localhost:8000/recipes --data-urlencode 'ingredient=jaja'
+curl localhost:8000/recipes/popular
 ```
 
-**4. tjedan:** ovdje dodaješ `Dockerfile`.
+## Testovi
+
+`make test` — testovi ne trebaju pravu bazu ni Redis: `tests/conftest.py` podmeće SQLite u memoriji i `fakeredis`.

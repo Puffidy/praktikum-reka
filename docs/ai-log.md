@@ -22,6 +22,14 @@ Ocjenjuje se **iskrenost i kritičnost**, ne koliko si AI koristio.
 
 <!-- Tvoji zapisi ispod ove linije. -->
 
+### 2026-12-16 · lab-03 · API za recepte (FastAPI + PostgreSQL + Redis)
+
+- **Alat:** Claude (Claude Code)
+- **Za što:** zamjena placeholder API-ja aplikacijom Zbirka recepata, `/health` koji provjerava bazu i Redis, testovi.
+- **Što je predložio:** AI je napisao `app/main.py` (CRUD, pretraga po sastojku s `ILIKE`, cache recepta u Redisu s TTL-om, brojač pregleda u Redis sorted setu), testove sa SQLite + `fakeredis` i README. Struktura `/health` i `conftest.py` prati oglednu aplikaciju s vježbi.
+- **Što sam provjerio / ispravio:** zajedno smo pokrenuli API na pravom PostgreSQL-u i Redisu (`docker run`), provjerili `X-Cache: MISS` pa `HIT`, i da `/health` vraća `503` kad se ugasi Redis ili baza. Pretraga s `?ingredient=brašno` u curlu ne radi bez `--data-urlencode` (dijakritici u URL-u). `/recipes/popular` mora biti definiran prije `/recipes/{recipe_id}`, inače se `popular` parsira kao id.
+- **Što sam naučio:** cache-aside obrazac i invalidacija nakon `PUT`/`DELETE`; zašto aplikacija mora raditi i kad cache padne.
+
 ### 2026-12-16 · lab-02 · backup skripta
 
 - **Alat:** Claude (Claude Code)
