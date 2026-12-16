@@ -1,4 +1,5 @@
-# CI pipeline: lint i testovi, zatim build Docker imagea — na svaki PR i push u main.
+# CI/CD pipeline: lint, testovi i build imagea na svaki PR i push u main;
+# na push u main image se još i objavi u GHCR.
 name: CI
 
 on:
@@ -53,7 +54,46 @@ jobs:
           cache-from: type=gha                    # Docker slojevi iz GitHub Actions cachea
           cache-to: type=gha,mode=max
 
-  # TODO (7. tjedan): push imagea u GHCR na merge u main
+  publish:
+    needs: build                                  # objavljuje se samo image koji je prošao test i build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'   # nikad s PR-a
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write                             # bez ovoga push u GHCR padne s "denied"
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: docker/setup-qemu-action@v4         # emulacija arm64 na x86 runneru
+
+      - uses: docker/setup-buildx-action@v4
+
+      - name: Login to GHCR
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}   # GitHub ga daje sam, ne treba vlastiti secret
+
+      - name: Image tags
+        id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ghcr.io/${{ github.repository }}
+          tags: |
+            type=sha,prefix=,format=long
+            type=raw,value=latest
+
+      - name: Build and push
+        uses: docker/build-push-action@v7
+        with:
+          context: ./app
+          platforms: linux/amd64,linux/arm64      # radi i na Apple Silicon Macovima
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          build-args: APP_VERSION=${{ github.sha }}
+          cache-from: type=gha
 
   # TODO (13. tjedan): security
   #   - aquasecurity/trivy-action — image scanning
