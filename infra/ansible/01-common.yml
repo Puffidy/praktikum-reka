@@ -1,0 +1,40 @@
+# 1. playbook: osnova za sve servere — paketi, vremenska zona, korisnik aplikacije, motd.
+- name: Zajednička osnova
+  hosts: all
+  become: true
+
+  tasks:
+    - name: Instaliraj zajedničke pakete
+      ansible.builtin.apt:
+        name: "{{ common_packages }}"
+        state: present
+        update_cache: true
+        cache_valid_time: 3600      # apt update najviše jednom na sat, inače bi bio uvijek changed
+
+    - name: Postavi vremensku zonu
+      ansible.builtin.file:
+        src: "/usr/share/zoneinfo/{{ timezone }}"
+        dest: /etc/localtime
+        state: link
+        force: true
+
+    - name: Korisnik aplikacije (bez logina)
+      ansible.builtin.user:
+        name: "{{ app_user }}"
+        system: true
+        shell: /usr/sbin/nologin
+        create_home: false
+
+    - name: Mapa aplikacije
+      ansible.builtin.file:
+        path: "{{ app_dir }}"
+        state: directory
+        owner: "{{ app_user }}"
+        group: "{{ app_user }}"
+        mode: "0755"
+
+    - name: Poruka pri loginu iz templatea
+      ansible.builtin.template:
+        src: templates/motd.j2
+        dest: /etc/motd
+        mode: "0644"

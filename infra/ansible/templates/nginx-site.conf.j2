@@ -1,0 +1,15 @@
+# {{ ansible_managed }}
+server {
+    listen 80 default_server;
+    root /var/www/{{ app_name }};
+    index index.html;
+
+    location = /health {
+        default_type application/json;
+        return 200 '{"status":"ok","host":"{{ inventory_hostname }}"}';
+    }
+
+    location / {
+        try_files $uri $uri/ =404;
+    }
+}

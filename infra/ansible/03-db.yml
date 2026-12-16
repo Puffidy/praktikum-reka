@@ -1,0 +1,71 @@
+# 3. playbook: samo grupa db — PostgreSQL i Redis, dvije ovisnosti aplikacije.
+- name: Baza i cache
+  hosts: db
+  become: true
+
+  tasks:
+    - name: Instaliraj PostgreSQL i Redis
+      ansible.builtin.apt:
+        name:
+          - postgresql
+          - redis-server
+          - python3-psycopg2        # treba modulima community.postgresql
+          - acl                     # bez njega become_user: postgres ne može čitati privremene datoteke Ansiblea
+          - python3-redis           # treba modulu community.general.redis
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: PostgreSQL radi
+      ansible.builtin.service:
+        name: postgresql
+        state: started
+
+    - name: PostgreSQL logira spore upite (dulje od 500 ms)
+      ansible.builtin.lineinfile:
+        path: "/etc/postgresql/{{ pg_version }}/main/postgresql.conf"
+        regexp: "^#?log_min_duration_statement "
+        line: "log_min_duration_statement = 500"
+      notify: Restart PostgreSQL
+
+    - name: Korisnik baze
+      community.postgresql.postgresql_user:
+        name: "{{ db_user }}"
+        password: "{{ db_password }}"
+      become_user: postgres         # peer autentikacija: postgres smije sve bez lozinke
+      no_log: true                  # lozinka se ne ispisuje u izlazu
+
+    - name: Baza aplikacije
+      community.postgresql.postgresql_db:
+        name: "{{ db_name }}"
+        owner: "{{ db_user }}"
+      become_user: postgres
+
+    - name: Redis radi
+      ansible.builtin.service:
+        name: redis-server
+        state: started
+
+    # Postavke Redisa mijenjamo bez restarta: init skripta na Ubuntuu u kontejneru
+    # (bez systemd-a) ne prepozna proces jer je /usr/bin/redis-server symlink na
+    # redis-check-rdb, pa "restart" ne ugasi stari Redis. Zato: zapiši u redis.conf
+    # (vrijedi nakon restarta servera) i postavi odmah na živom Redisu (CONFIG SET).
+    - name: Redis postavke u redis.conf
+      ansible.builtin.lineinfile:
+        path: /etc/redis/redis.conf
+        regexp: "^#? ?{{ item.key }} "    # razmak: maxmemory ne hvata maxmemory-policy
+        line: "{{ item.key }} {{ item.value }}"
+      loop: "{{ redis_config | dict2items }}"
+
+    - name: Iste postavke na živom Redisu
+      community.general.redis:
+        command: config
+        name: "{{ item.key }}"
+        value: "{{ item.value }}"
+      loop: "{{ redis_config | dict2items }}"
+
+  handlers:
+    - name: Restart PostgreSQL
+      ansible.builtin.service:
+        name: postgresql
+        state: restarted

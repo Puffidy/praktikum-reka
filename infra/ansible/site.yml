@@ -1,0 +1,10 @@
+# Cijela infrastruktura jednom naredbom: ansible-playbook site.yml
+# Svaki playbook radi i sam (ansible-playbook 02-web.yml).
+- name: Zajednička osnova
+  ansible.builtin.import_playbook: 01-common.yml
+
+- name: Web serveri
+  ansible.builtin.import_playbook: 02-web.yml
+
+- name: Baza i cache
+  ansible.builtin.import_playbook: 03-db.yml
