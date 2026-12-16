@@ -134,3 +134,34 @@ Kopiraj u issue ili ga ažuriraj ovdje kako napreduješ.
 - **Aplikacija:** Zbirka recepata (#5) — CRUD recepata, pretraga po sastojku, najpopularniji recepti
 - **Komponente:** API, PostgreSQL (recepti), Redis (brojač pregleda i cache)
 - **Stack (jezik, baza…):** Python 3.12 + FastAPI + SQLAlchemy, PostgreSQL 16, Redis 7
+
+### Docker image (4. tjedan)
+
+`app/Dockerfile` je multi-stage: u prvoj fazi se ovisnosti instaliraju u `/opt/venv`, a u finalni `python:3.12-slim` image kopiraju se samo venv i `main.py`. Aplikacija radi kao korisnik `app` (uid 10001), ne kao `root`.
+
+```bash
+docker build --build-arg APP_VERSION=$(git rev-parse --short HEAD) -t recepti app
+
+# baza i Redis na zajedničkoj mreži (u kontejneru "localhost" je sam kontejner)
+docker network create recnet
+docker run -d --name pg    --network recnet --env-file .env postgres:16
+docker run -d --name redis --network recnet redis:7
+until docker exec pg pg_isready -h 127.0.0.1 -U app; do sleep 1; done
+
+docker run -d --name api --network recnet -p 8000:8000 --env-file .env \
+  -e POSTGRES_HOST=pg -e REDIS_URL=redis://redis:6379/0 recepti
+curl localhost:8000/health
+docker ps                      # api: Up … (healthy)
+
+docker rm -f api pg redis && docker network rm recnet
+```
+
+`APP_VERSION` iz `.env` nadjačava onu upisanu pri buildu — da `GET /` pokaže verziju iz builda, makni `APP_VERSION` iz `.env`.
+
+Veličina (stvarni sadržaj: `docker run --rm --entrypoint du recepti -sxh /`):
+
+| Image | `docker images` | stvarni sadržaj | korisnik |
+| --- | --- | --- | --- |
+| naivni (`python:3.12`, jedna faza) | 1,8 GB | 1,3 GB | `root` |
+| `slim` + multi-stage + non-root | 321 MB | 236 MB | `app` |
+
