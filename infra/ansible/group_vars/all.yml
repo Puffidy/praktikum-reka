@@ -1,0 +1,11 @@
+# Varijable za sve servere.
+app_name: recepti
+app_user: recepti                 # sistemski korisnik pod kojim bi radila aplikacija
+app_dir: /opt/recepti
+timezone: Europe/Zagreb
+common_packages:
+  - curl
+  - htop
+  - vim
+  - ca-certificates
+  - tzdata

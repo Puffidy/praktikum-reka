@@ -1,0 +1,62 @@
+# 2. playbook: samo grupa web — nginx sa stranicom i /health iz templatea.
+# Handler ponovno učita nginx samo kad se konfiguracija ili stranica stvarno promijene.
+- name: Web serveri
+  hosts: web
+  become: true
+
+  vars:
+    page_title: Zbirka recepata
+    endpoints:
+      /health: provjera rada
+      /recipes: popis recepata
+      /recipes/popular: najgledaniji recepti
+
+  tasks:
+    - name: Instaliraj nginx
+      ansible.builtin.apt:
+        name: nginx
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Mapa za stranicu
+      ansible.builtin.file:
+        path: "/var/www/{{ app_name }}"
+        state: directory
+        mode: "0755"
+
+    - name: Početna stranica iz templatea
+      ansible.builtin.template:
+        src: templates/index.html.j2
+        dest: "/var/www/{{ app_name }}/index.html"
+        mode: "0644"
+      notify: Reload nginx
+
+    - name: Konfiguracija nginxa iz templatea
+      ansible.builtin.template:
+        src: templates/nginx-site.conf.j2
+        dest: /etc/nginx/sites-available/default
+        mode: "0644"
+      notify: Reload nginx
+
+    - name: Nginx radi
+      ansible.builtin.service:
+        name: nginx
+        state: started
+
+    # Handleri se inače izvrše na kraju playa; provjera ispod treba novu konfiguraciju odmah.
+    - name: Izvrši handlere sada
+      ansible.builtin.meta: flush_handlers
+
+    - name: Provjeri /health
+      ansible.builtin.uri:
+        url: http://localhost/health
+        return_content: true
+      register: health
+      failed_when: health.json.status != 'ok'
+
+  handlers:
+    - name: Reload nginx
+      ansible.builtin.service:
+        name: nginx
+        state: reloaded

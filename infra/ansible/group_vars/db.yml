@@ -1,0 +1,10 @@
+# Varijable samo za grupu db.
+db_name: recepti
+db_user: recepti
+# Samo za lokalne vježbe. Na pravom serveru lozinka ide u ansible-vault, ne u git.
+db_password: promijeni-me
+pg_version: 16                   # PostgreSQL iz Ubuntu 24.04
+# Redis je cache: ograniči memoriju i izbaci najstarije ključeve kad se napuni.
+redis_config:
+  maxmemory: "67108864"            # 64 MB u bajtovima — Redis CONFIG GET vraća bajtove
+  maxmemory-policy: allkeys-lru

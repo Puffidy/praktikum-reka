@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="hr">
+<head><meta charset="utf-8"><title>{{ page_title }}</title></head>
+<body style="font-family: sans-serif">
+  <h1 style="color: {{ naslov_boja | default('black') }}">{{ page_title }}</h1>
+  <p>Server: {{ inventory_hostname }} · {{ ansible_facts['distribution'] }} {{ ansible_facts['distribution_version'] }}</p>
+  <ul>
+{% for path, desc in endpoints.items() %}
+    <li><code>{{ path }}</code> — {{ desc }}</li>
+{% endfor %}
+  </ul>
+</body>
+</html>

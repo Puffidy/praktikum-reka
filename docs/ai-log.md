@@ -22,6 +22,14 @@ Ocjenjuje se **iskrenost i kritičnost**, ne koliko si AI koristio.
 
 <!-- Tvoji zapisi ispod ove linije. -->
 
+### 2026-12-16 · lab-08 · Ansible playbookovi
+
+- **Alat:** Claude (Claude Code)
+- **Za što:** inventory s grupama `web` i `db`, idempotentni playbookovi za nginx, PostgreSQL i Redis.
+- **Što je predložio:** AI je napisao `server/` (po uzoru na oglednu aplikaciju), inventory, `group_vars`, tri playbooka sa `site.yml`, templateove i `make server-up` / `server-down`.
+- **Što sam provjerio / ispravio:** nekoliko stvari nije radilo iz prve: `validate:` na templateu traži `%s` (a site konfiguracija se ionako ne može provjeriti sama) — maknut; `become_user: postgres` pada bez paketa `acl`; handler `Restart redis` je ostavljao prazan pidfile pa je „Redis radi” na drugom pokretanju uvijek bio `changed` — uzrok je init skripta u kontejneru (`/usr/bin/redis-server` je symlink na `redis-check-rdb`), pa se postavke Redisa sad postavljaju bez restarta (`community.general.redis`), a `maxmemory` u bajtovima. Na kraju: prvo pokretanje bez grešaka, drugo `changed=0` na sva tri servera, i za svaki playbook posebno.
+- **Što sam naučio:** razlika između `ok` i `changed`, kad se handler izvrši, zašto `cache_valid_time` treba za idempotentnost, kako pročitati grešku modula i doći do pravog uzroka.
+
 ### 2026-12-16 · lab-07 · objava imagea u GHCR
 
 - **Alat:** Claude (Claude Code)
