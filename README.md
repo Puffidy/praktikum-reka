@@ -130,7 +130,7 @@ Kopiraj u issue ili ga ažuriraj ovdje kako napreduješ.
 
 > Ispuni u 1. tjednu.
 
-- **Ime i prezime:**
-- **Aplikacija:**
-- **Komponente:**
-- **Stack (jezik, baza…):**
+- **Ime i prezime:** Alma Reka
+- **Aplikacija:** Zbirka recepata (#5) — CRUD recepata, pretraga po sastojku, najpopularniji recepti
+- **Komponente:** API, PostgreSQL (recepti), Redis (brojač pregleda i cache)
+- **Stack (jezik, baza…):** Python 3.12 + FastAPI + SQLAlchemy, PostgreSQL 16, Redis 7
