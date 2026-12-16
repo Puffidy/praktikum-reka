@@ -22,6 +22,14 @@ Ocjenjuje se **iskrenost i kritičnost**, ne koliko si AI koristio.
 
 <!-- Tvoji zapisi ispod ove linije. -->
 
+### 2026-12-16 · lab-05 · docker compose i healthcheck skripta
+
+- **Alat:** Claude (Claude Code)
+- **Za što:** `compose.yaml` za API, PostgreSQL i Redis te skripta koja provjerava sve servise.
+- **Što je predložio:** AI je napisao `compose.yaml` (healthcheckovi, `depends_on` s `service_healthy`, volumen `pgdata`, port samo na API-ju), `scripts/healthcheck.sh` (curl za API, `docker compose exec` za bazu i Redis) i `make up` / `make down`.
+- **Što sam provjerio / ispravio:** `docker compose down -v` pa `up -d --build --wait` od nule — sva tri servisa `healthy`; recept dodan prije `down` postoji i nakon `up`; skripta vraća exit 1 kad se zaustavi Redis (pada i API jer `/health` daje 503). `.env` nije u gitu.
+- **Što sam naučio:** zašto `$$` u healthchecku (varijablu razvija shell u kontejneru, ne Compose), razlika između `down` i `down -v`.
+
 ### 2026-12-16 · lab-04 · Dockerfile
 
 - **Alat:** Claude (Claude Code)

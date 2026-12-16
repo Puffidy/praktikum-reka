@@ -1,0 +1,46 @@
+# Cijeli stack: API + PostgreSQL + Redis.
+# Pokretanje:  cp .env.example .env && docker compose up -d --build
+services:
+  api:
+    build:
+      context: ./app
+      args:
+        APP_VERSION: ${APP_VERSION:-dev}
+    image: recepti
+    env_file: .env
+    environment:
+      POSTGRES_HOST: db                 # ime servisa, ne localhost
+      REDIS_URL: redis://cache:6379/0
+    ports:
+      - "8000:8000"                     # jedini servis dostupan izvana
+    depends_on:
+      db:
+        condition: service_healthy      # API kreće tek kad baza prima konekcije
+      cache:
+        condition: service_healthy
+    restart: unless-stopped
+
+  db:
+    image: postgres:16
+    env_file: .env                      # POSTGRES_USER/PASSWORD/DB iz istog .env
+    volumes:
+      - pgdata:/var/lib/postgresql/data # recepti preživljavaju "docker compose down"
+    healthcheck:
+      # $$ — varijablu razvija shell u kontejneru, a ne Compose
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  cache:
+    image: redis:7
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  pgdata:
