@@ -135,6 +135,22 @@ Kopiraj u issue ili ga ažuriraj ovdje kako napreduješ.
 - **Komponente:** API, PostgreSQL (recepti), Redis (brojač pregleda i cache)
 - **Stack (jezik, baza…):** Python 3.12 + FastAPI + SQLAlchemy, PostgreSQL 16, Redis 7
 
+### Cijeli stack (5. tjedan)
+
+```bash
+cp .env.example .env               # promijeni POSTGRES_PASSWORD
+docker compose up -d --build --wait
+docker compose ps                  # api, db, cache: (healthy)
+curl localhost:8000/health
+./scripts/healthcheck.sh           # provjera svih servisa, log u ~/healthcheck.log
+docker compose down                # podaci ostaju u volumenu pgdata
+docker compose down -v             # briše i volumen (prazna baza)
+```
+
+- API se builda iz `app/Dockerfile` i kreće tek kad su `db` i `cache` *healthy* (`depends_on: condition: service_healthy`).
+- Recepti su u named volumenu `pgdata` i preživljavaju `down`/`up`.
+- Lozinke su samo u `.env` (u `.gitignore`); samo API ima objavljen port.
+
 ### Docker image (4. tjedan)
 
 `app/Dockerfile` je multi-stage: u prvoj fazi se ovisnosti instaliraju u `/opt/venv`, a u finalni `python:3.12-slim` image kopiraju se samo venv i `main.py`. Aplikacija radi kao korisnik `app` (uid 10001), ne kao `root`.
