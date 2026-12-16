@@ -22,6 +22,14 @@ Ocjenjuje se **iskrenost i kritičnost**, ne koliko si AI koristio.
 
 <!-- Tvoji zapisi ispod ove linije. -->
 
+### 2026-12-16 · lab-06 · CI s buildom imagea
+
+- **Alat:** Claude (Claude Code)
+- **Za što:** GitHub Actions workflow s jobovima `test` i `build`.
+- **Što je predložio:** AI je napisao `.github/workflows/ci.yml` po uzoru na oglednu aplikaciju: `setup-python` s pip cacheom, `build` s `needs: test`, `docker/build-push-action` s `push: false` i `cache-from/to: type=gha`, `concurrency` i `permissions: contents: read`.
+- **Što sam provjerio / ispravio:** namjerno slomljen test u pretrazi po sastojku → `test` crven, `build` preskočen (skipped) zbog `needs`; revert → oba zelena. U branch protection dodan `build` kao obavezan check uz `test`.
+- **Što sam naučio:** kako pročitati log palog joba (`short test summary info`), zašto `needs` štedi vrijeme i ne builda image s pokvarenim kodom.
+
 ### 2026-12-16 · lab-05 · docker compose i healthcheck skripta
 
 - **Alat:** Claude (Claude Code)
