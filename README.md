@@ -103,12 +103,12 @@ Svaka mapa ima svoj `README.md` sa svrhom i uputama.
 Kopiraj u issue ili ga ažuriraj ovdje kako napreduješ.
 
 ### Checkpoint 1 (7. tjedan)
-- [ ] Aplikacija s tri komponente: API + baza + Redis, `/health` provjerava obje veze
-- [ ] `Dockerfile` s multi-stage buildom, image manji od 300 MB
-- [ ] `compose.yaml` — cijeli stack se diže s `docker compose up`
-- [ ] CI pipeline: lint + testovi + build imagea na svaki PR
-- [ ] Push imagea u GHCR na merge u `main`
-- [ ] Branch protection na `main` (obavezan PR + zeleni CI)
+- [x] Aplikacija s tri komponente: API + baza + Redis, `/health` provjerava obje veze
+- [x] `Dockerfile` s multi-stage buildom, image manji od 300 MB
+- [x] `compose.yaml` — cijeli stack se diže s `docker compose up`
+- [x] CI pipeline: lint + testovi + build imagea na svaki PR
+- [x] Push imagea u GHCR na merge u `main`
+- [x] Branch protection na `main` (obavezan PR + zeleni CI)
 
 ### Checkpoint 2 (13. tjedan)
 - [ ] Ansible playbook koji priprema okruženje
@@ -134,6 +134,18 @@ Kopiraj u issue ili ga ažuriraj ovdje kako napreduješ.
 - **Aplikacija:** Zbirka recepata (#5) — CRUD recepata, pretraga po sastojku, najpopularniji recepti
 - **Komponente:** API, PostgreSQL (recepti), Redis (brojač pregleda i cache)
 - **Stack (jezik, baza…):** Python 3.12 + FastAPI + SQLAlchemy, PostgreSQL 16, Redis 7
+
+### Image iz GHCR-a (7. tjedan)
+
+Svaki merge u `main` objavi image s dva taga: puni git SHA i `latest` (job `publish` u `.github/workflows/ci.yml`). Image je javan i radi na amd64 i arm64.
+
+```bash
+docker pull ghcr.io/puffidy/praktikum-reka:latest
+docker run --rm -p 8000:8000 --env-file .env --network praktikum-reka_default \
+  -e POSTGRES_HOST=db -e REDIS_URL=redis://cache:6379/0 \
+  ghcr.io/puffidy/praktikum-reka:latest       # uz "docker compose up -d db cache"
+curl localhost:8000/                          # "version" = SHA commita iz kojeg je image nastao
+```
 
 ### Cijeli stack (5. tjedan)
 
@@ -172,7 +184,7 @@ docker ps                      # api: Up … (healthy)
 docker rm -f api pg redis && docker network rm recnet
 ```
 
-`APP_VERSION` iz `.env` nadjačava onu upisanu pri buildu — da `GET /` pokaže verziju iz builda, makni `APP_VERSION` iz `.env`.
+`APP_VERSION` se upisuje pri buildu (`--build-arg`) i `GET /` je pokazuje. Zato nije u `.env` — varijabla iz `--env-file` bi je nadjačala.
 
 Veličina (stvarni sadržaj: `docker run --rm --entrypoint du recepti -sxh /`):
 

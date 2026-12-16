@@ -22,6 +22,14 @@ Ocjenjuje se **iskrenost i kritičnost**, ne koliko si AI koristio.
 
 <!-- Tvoji zapisi ispod ove linije. -->
 
+### 2026-12-16 · lab-07 · objava imagea u GHCR
+
+- **Alat:** Claude (Claude Code)
+- **Za što:** job `publish` koji na push u `main` objavi image u GHCR s tagovima SHA i `latest`.
+- **Što je predložio:** AI je napisao job po uzoru na oglednu aplikaciju: `needs: build`, `if` samo za push na `main`, `permissions: packages: write`, `docker/metadata-action` za tagove, multi-arch build (amd64 + arm64), `APP_VERSION` = `github.sha`.
+- **Što sam provjerio / ispravio:** na PR-u je `publish` skipped, nakon mergea zelen; `docker pull` + `curl /` pokazuje SHA zadnjeg commita na `main`. AI je u README prvo predložio `-e APP_VERSION=` da se poništi vrijednost iz `.env` — to bi postavilo praznu verziju, pa je `APP_VERSION` umjesto toga maknut iz `.env.example`.
+- **Što sam naučio:** `GITHUB_TOKEN` i `permissions`, zašto se objavljuje samo s `main`, kako `--env-file` nadjačava `ENV` iz imagea.
+
 ### 2026-12-16 · lab-06 · CI s buildom imagea
 
 - **Alat:** Claude (Claude Code)
