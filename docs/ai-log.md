@@ -22,6 +22,14 @@ Ocjenjuje se **iskrenost i kritičnost**, ne koliko si AI koristio.
 
 <!-- Tvoji zapisi ispod ove linije. -->
 
+### 2026-12-16 · lab-04 · Dockerfile
+
+- **Alat:** Claude (Claude Code)
+- **Za što:** multi-stage Dockerfile koji ne radi kao root i `.dockerignore`.
+- **Što je predložio:** AI je napisao `app/Dockerfile` po uzoru na oglednu aplikaciju: builder faza s venvom u `/opt/venv`, runtime `python:3.12-slim`, korisnik `app`, `HEALTHCHECK` preko Pythona jer slim nema curl.
+- **Što sam provjerio / ispravio:** usporedba s naivnim imageom (1,3 GB → 236 MB stvarnog sadržaja), `whoami` u kontejneru je `app`, u `/app` je samo `main.py`, kontejner na zajedničkoj mreži s postgresom i redisom je `healthy`. `GET /` pokazuje `dev` umjesto SHA jer `--env-file .env` nadjača `APP_VERSION` iz builda — zapisano u README.
+- **Što sam naučio:** redoslijed slojeva i cache (`requirements.txt` prije koda), zašto `docker images` na Macu pokazuje veći broj od stvarnog sadržaja.
+
 ### 2026-12-16 · lab-03 · API za recepte (FastAPI + PostgreSQL + Redis)
 
 - **Alat:** Claude (Claude Code)
