@@ -130,7 +130,7 @@ Kopiraj u issue ili ga ažuriraj ovdje kako napreduješ.
 
 > Ispuni u 1. tjednu.
 
-- **Ime i prezime:**
-- **Aplikacija:**
-- **Komponente:**
-- **Stack (jezik, baza…):**
+- **Ime i prezime:** <Alma Reka>
+- **Aplikacija:** Pretrazivac dokumenata - upload tekstualnih dokumenata i pretraga po sadrzaju
+- **Komponente:** API, PostgreSQL, Redis (cache rezultata pretrage). Nakon checkpointa 1: MinIO, Kafka + worker, Elasticsearch, React FE + shadcn library
+- **Stack (jezik, baza…):** py 3.12 + FastAPI, PostreSQL 16, Redis 7

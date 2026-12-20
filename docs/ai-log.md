@@ -21,3 +21,11 @@ Ocjenjuje se **iskrenost i kritičnost**, ne koliko si AI koristio.
 ## Zapisi
 
 <!-- Tvoji zapisi ispod ove linije. -->
+
+### 2027-12-20 · lab-01 · prvi lab
+
+- **Alat:** (Claude)
+- **Za što:** što si tražio
+- **Što je predložio:** ukratko ili poveznica na commit
+- **Što sam provjerio / ispravio:** `.venv/bin/python --version` → 3.12.16, `make test` prolazi
+- **Što sam naučio:** lokalno okruženje i CI trebaju koristiti istu verziju Pythona
