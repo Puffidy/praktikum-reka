@@ -22,7 +22,7 @@ Ocjenjuje se **iskrenost i kritičnost**, ne koliko si AI koristio.
 
 <!-- Tvoji zapisi ispod ove linije. -->
 
-### 2027-12-20 · lab-01 · prvi lab
+### 2026-12-20 · lab-01 · prvi lab
 
 - **Alat:** (Claude)
 - **Za što:** Pokazao smjernice za gdje poceti
@@ -30,7 +30,7 @@ Ocjenjuje se **iskrenost i kritičnost**, ne koliko si AI koristio.
 - **Što sam provjerio / ispravio:** `.venv/bin/python --version` → 3.12.16, `make test` prolazi
 - **Što sam naučio:** lokalno okruženje i CI trebaju koristiti istu verziju Pythona
 
-### 2027-12-21 · lab-02 · drugi lab, backup skripta
+### 2026-12-21 · lab-02 · drugi lab, backup skripta
 
 - **Alat:** (Claude)
 - **Za što:** Bugovi
