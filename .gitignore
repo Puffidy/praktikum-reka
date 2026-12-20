@@ -22,3 +22,4 @@ Thumbs.db
 
 # Helm
 helm/**/charts/*.tgz
+backups/
