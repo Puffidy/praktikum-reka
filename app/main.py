@@ -6,11 +6,13 @@ Zamijeni je svojom aplikacijom (ili je proširi) do 3. tjedna.
 
 import os
 import socket
+from datetime import datetime, timezone
 
 import redis
 from fastapi import FastAPI, Response
-from sqlalchemy import create_engine, text
+from sqlalchemy import DateTime, String, Text, create_engine, text
 from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 app = FastAPI(title="praktikum-api")
 
@@ -25,6 +27,23 @@ REDIS_URL = os.getenv("REDIS_URL", "redis://localhost:6379/0")
 
 engine = create_engine(DATABASE_URL, pool_pre_ping=True)
 redis_client = redis.Redis.from_url(REDIS_URL, decode_responses=True, socket_timeout=2)
+
+class Base(DeclarativeBase):
+    pass
+
+
+class Document(Base):
+    __tablename__ = "documents"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    title: Mapped[str] = mapped_column(String(200))
+    content: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=lambda: datetime.now(timezone.utc)
+    )
+
+
+Base.metadata.create_all(engine)
 
 @app.get("/")
 def root() -> dict:
