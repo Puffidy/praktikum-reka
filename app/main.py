@@ -9,7 +9,7 @@ import socket
 from datetime import datetime, timezone
 
 import redis
-from fastapi import FastAPI, Response
+from fastapi import FastAPI, HTTPException, Response
 from pydantic import BaseModel
 from sqlalchemy import DateTime, String, Text, create_engine, text
 from sqlalchemy.exc import SQLAlchemyError
@@ -79,6 +79,7 @@ def health(response: Response) -> dict:
 
     return {"status": "ok" if healthy else "error", "checks": checks, "host": socket.gethostname()}
 
+
 @app.post("/documents", status_code=201)
 def create_document(doc: DocumentIn) -> dict:
     with Session(engine) as session:
@@ -86,3 +87,17 @@ def create_document(doc: DocumentIn) -> dict:
         session.add(document)
         session.commit()
         return {"id": document.id, "title": document.title}
+
+
+@app.get("/documents/{document_id}")
+def get_document(document_id: int) -> dict:
+    with Session(engine) as session:
+        document = session.get(Document, document_id)
+        if document is None:
+            raise HTTPException(status_code=404, detail="Dokument ne postoji")
+        return {
+            "id": document.id,
+            "title": document.title,
+            "content": document.content,
+            "created_at": document.created_at.isoformat(),
+        }
