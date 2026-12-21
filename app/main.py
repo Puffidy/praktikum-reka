@@ -10,9 +10,10 @@ from datetime import datetime, timezone
 
 import redis
 from fastapi import FastAPI, Response
+from pydantic import BaseModel
 from sqlalchemy import DateTime, String, Text, create_engine, text
 from sqlalchemy.exc import SQLAlchemyError
-from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column
 
 app = FastAPI(title="praktikum-api")
 
@@ -45,6 +46,10 @@ class Document(Base):
 
 Base.metadata.create_all(engine)
 
+class DocumentIn(BaseModel):
+    title: str
+    content: str
+
 @app.get("/")
 def root() -> dict:
     return {"message": "Pozdrav iz praktikuma!", "version": APP_VERSION}
@@ -73,3 +78,11 @@ def health(response: Response) -> dict:
         response.status_code = 503
 
     return {"status": "ok" if healthy else "error", "checks": checks, "host": socket.gethostname()}
+
+@app.post("/documents", status_code=201)
+def create_document(doc: DocumentIn) -> dict:
+    with Session(engine) as session:
+        document = Document(title=doc.title, content=doc.content)
+        session.add(document)
+        session.commit()
+        return {"id": document.id, "title": document.title}
