@@ -128,9 +128,30 @@ Kopiraj u issue ili ga ažuriraj ovdje kako napreduješ.
 
 ## Moj projekt
 
-> Ispuni u 1. tjednu.
-
-- **Ime i prezime:** <Alma Reka>
+- **Ime i prezime:** Alma Reka
 - **Aplikacija:** Pretrazivac dokumenata - upload tekstualnih dokumenata i pretraga po sadrzaju
 - **Komponente:** API, PostgreSQL, Redis (cache rezultata pretrage). Nakon checkpointa 1: MinIO, Kafka + worker, Elasticsearch, React FE + shadcn library
-- **Stack (jezik, baza…):** py 3.12 + FastAPI, PostreSQL 16, Redis 7
+- **Stack (jezik, baza…):** py 3.12 + FastAPI, PostgreSQL 16, Redis 7
+
+### Pokretanje
+
+```bash
+cp .env.example .env            # po želji promijeni lozinku u .env
+make install                    # jednom: .venv + ovisnosti
+source .venv/bin/activate       # u svakom novom terminalu
+
+docker run -d --name pg --env-file .env -p 5432:5432 postgres:16
+docker run -d --name redis -p 6379:6379 redis:7
+docker exec pg pg_isready -U <POSTGRES_USER>   # čekaj "accepting connections"
+
+make run                        # API na http://localhost:8000, Swagger na /docs
+make test                       # testovi (SQLite + fakeredis, ne trebaju Docker)
+```
+
+
+| Metoda | Putanja | Što radi |
+| --- | --- | --- |
+| GET | `/health` | provjerava PostgreSQL i Redis; `503` ako nešto ne radi |
+| POST | `/documents` | sprema dokument (`title`, `content`) |
+| GET | `/documents/{id}` | vraća dokument ili `404` |
+| GET | `/search?q=...` | pretraga po naslovu i sadržaju; rezultat se cachea u Redisu 60 s; ako Redis ne radi, pretražuje bazu direktno |
