@@ -4,6 +4,7 @@ Ovo je minimalna aplikacija da pipeline od prvog dana ima što buildati i testir
 Zamijeni je svojom aplikacijom (ili je proširi) do 3. tjedna.
 """
 
+import json
 import os
 import socket
 from datetime import datetime, timezone
@@ -25,6 +26,7 @@ DATABASE_URL = os.getenv("DATABASE_URL") or (
 	f"/{os.getenv('POSTGRES_DB', '')}"
 )
 REDIS_URL = os.getenv("REDIS_URL", "redis://localhost:6379/0")
+CACHE_TTL_SECONDS = 60
 
 engine = create_engine(DATABASE_URL, pool_pre_ping=True)
 redis_client = redis.Redis.from_url(REDIS_URL, decode_responses=True, socket_timeout=2)
@@ -105,6 +107,14 @@ def get_document(document_id: int) -> dict:
 
 @app.get("/search")
 def search(q: str) -> dict:
+    cache_key = f"search:{q}"
+
+    cached = redis_client.get(cache_key)
+    if cached is not None:
+        result = json.loads(cached)
+        result["cached"] = True
+        return result
+
     pattern = f"%{q}%"
     with Session(engine) as session:
         documents = session.scalars(
@@ -114,4 +124,9 @@ def search(q: str) -> dict:
             .limit(20)
         ).all()
         results = [{"id": d.id, "title": d.title} for d in documents]
-    return {"query": q, "count": len(results), "results": results}
+
+    result = {"query": q, "count": len(results), "results": results, "cached": False}
+    redis_client.set(cache_key, json.dumps(result), ex=CACHE_TTL_SECONDS)
+    return result
+
+
