@@ -109,7 +109,11 @@ def get_document(document_id: int) -> dict:
 def search(q: str) -> dict:
     cache_key = f"search:{q}"
 
-    cached = redis_client.get(cache_key)
+    try:
+        cached = redis_client.get(cache_key)
+    except redis.RedisError:
+        cached = None
+
     if cached is not None:
         result = json.loads(cached)
         result["cached"] = True
@@ -126,7 +130,10 @@ def search(q: str) -> dict:
         results = [{"id": d.id, "title": d.title} for d in documents]
 
     result = {"query": q, "count": len(results), "results": results, "cached": False}
-    redis_client.set(cache_key, json.dumps(result), ex=CACHE_TTL_SECONDS)
+    try:
+        redis_client.set(cache_key, json.dumps(result), ex=CACHE_TTL_SECONDS)
+    except redis.RedisError:
+        pass
     return result
 
 
