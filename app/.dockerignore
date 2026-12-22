@@ -1,5 +1,5 @@
 # Ne kopiraj u image:
-__pychache__/ 
+__pycache__/ 
 *.pyc
 tests/
 requirements-dev.txt
