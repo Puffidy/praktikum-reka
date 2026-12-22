@@ -45,3 +45,11 @@ Ocjenjuje se **iskrenost i kritičnost**, ne koliko si AI koristio.
 - **Što je predložio:** strukturu u koracima
 - **Što sam provjerio / ispravio:** Testirala svaki korak sa curlom, cache. Namjerno sam slomila test samo da bi vidjela sta bi bilo.
 - **Što sam naučio:** Sto je cache i TTL, cache hit/miss. Zasto testovi koriste SQLite i fakeredis, zasto DATABASE_URL mora biti postavljen prije importa aplikacije.
+
+### 2026-12-22 · lab-04 · Dockerfile
+
+- **Alat:** (Claude)
+- **Za što:** objasnjenje Dockera (image, layer, multistage, nonroot) i Dockerfile za API
+- **Što je predložio:** Dao mi je plan za korake, slozila sam se. Dockerfile sa dva stagea (najbolji predlozak je uninstall pip na kraju nakon logic operatora && da bi image bio ispod 300MB a bez toga je bio iznad 300MB)
+- **Što sam provjerio / ispravio:** docker image ls manji je od 300MB, docker run --rm praktikum-api whoami -> app je pokrenula kontejner i provjerila health (screenshotovi). Imam puno typoa i pomogao mi je da ih ispravim
+- **Što sam naučio:** razlika izmedju image/kontejner, zasto se requriements.txt kopira prije koda (cache layera), sto radi multi stage, zasto konejner ne smije raditi kao root i da localhost u kontejneru znaci sam kontejner.
