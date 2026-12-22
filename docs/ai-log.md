@@ -37,3 +37,11 @@ Ocjenjuje se **iskrenost i kritičnost**, ne koliko si AI koristio.
 - **Što je predložio:** Objasnio mi je komande i pomogao kada sam zapela sa greskama
 - **Što sam provjerio / ispravio:** Testirala sam svaki korak, kada mapa ne postoji i brisanje starih backupova laznom datotekom.
 - **Što sam naučio:** Kako 'set -u' hvata typoe u varijablama, da su razmaci u bashu jako bitni i da se sa mkdir -p omogucuje da se skripta pokrene dva put bez greske
+
+### 2026-12-22 · lab-03 · API + PostgreSQL + Redis
+
+- **Alat:** (Claude)
+- **Za što:** objasnjenje za spajanje fastAPI-ja na PostgreSQL i Redis, pomogao za dokumente i pretragu.
+- **Što je predložio:** strukturu u koracima
+- **Što sam provjerio / ispravio:** Testirala svaki korak sa curlom, cache. Namjerno sam slomila test samo da bi vidjela sta bi bilo.
+- **Što sam naučio:** Sto je cache i TTL, cache hit/miss. Zasto testovi koriste SQLite i fakeredis, zasto DATABASE_URL mora biti postavljen prije importa aplikacije.
