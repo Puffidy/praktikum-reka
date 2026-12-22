@@ -11,7 +11,7 @@ from datetime import datetime, timezone
 import redis
 from fastapi import FastAPI, HTTPException, Response
 from pydantic import BaseModel
-from sqlalchemy import DateTime, String, Text, create_engine, text
+from sqlalchemy import DateTime, String, Text, create_engine, or_, select, text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column
 
@@ -101,3 +101,17 @@ def get_document(document_id: int) -> dict:
             "content": document.content,
             "created_at": document.created_at.isoformat(),
         }
+
+
+@app.get("/search")
+def search(q: str) -> dict:
+    pattern = f"%{q}%"
+    with Session(engine) as session:
+        documents = session.scalars(
+            select(Document)
+            .where(or_(Document.title.ilike(pattern), Document.content.ilike(pattern)))
+            .order_by(Document.id)
+            .limit(20)
+        ).all()
+        results = [{"id": d.id, "title": d.title} for d in documents]
+    return {"query": q, "count": len(results), "results": results}
