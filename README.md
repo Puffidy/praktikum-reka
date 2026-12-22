@@ -149,6 +149,22 @@ make test                       # testovi (SQLite + fakeredis, ne trebaju Docker
 ```
 
 
+### Docker image
+
+```bash
+docker build -t praktikum-api app/
+docker image ls praktikum-api          # < 300 MB
+docker run --rm praktikum-api whoami   # app (ne root)
+
+docker run --rm --name api -p 8000:8000 --env-file .env \
+  -e POSTGRES_HOST=host.docker.internal \
+  -e REDIS_URL=redis://host.docker.internal:6379/0 \
+  praktikum-api
+```
+
+Multistage build: builder instalira ovisnosti u venv, runtime image dobiva samo gotov venv i main.py i radi kao korisnik app
+
+
 | Metoda | Putanja | Što radi |
 | --- | --- | --- |
 | GET | `/health` | provjerava PostgreSQL i Redis; `503` ako nešto ne radi |
