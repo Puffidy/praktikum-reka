@@ -53,3 +53,11 @@ Ocjenjuje se **iskrenost i kritičnost**, ne koliko si AI koristio.
 - **Što je predložio:** Dao mi je plan za korake, slozila sam se. Dockerfile sa dva stagea (najbolji predlozak je uninstall pip na kraju nakon logic operatora && da bi image bio ispod 300MB a bez toga je bio iznad 300MB)
 - **Što sam provjerio / ispravio:** docker image ls manji je od 300MB, docker run --rm praktikum-api whoami -> app je pokrenula kontejner i provjerila health (screenshotovi). Imam puno typoa i pomogao mi je da ih ispravim
 - **Što sam naučio:** razlika izmedju image/kontejner, zasto se requriements.txt kopira prije koda (cache layera), sto radi multi stage, zasto konejner ne smije raditi kao root i da localhost u kontejneru znaci sam kontejner.
+
+### 2026-12-23 · lab-05 · Docker Compose
+
+- **Alat:** (Claude)
+- **Za što:** pomoc kad API kontejner nije htio krenuti
+- **Što je predložio:** Da API ne krece prije pg i Redis
+- **Što sam provjerio / ispravio:** password auth failed. Ne kuzim zasto i onda mi je claude prosao kroz projekt i uzrok je bio volumen 'praktikum-reka-pgdata' je ostao od ranijeg pokusaja sa starom lozinkom. a pg cita 'POSTGRES_PASSWORD' samo kad je volumen prazan. Rijesila sam se volumena sa docker compose down -v. Provjerila sam da li dokument ostaje nakon down + up (radi). Ako je redis down API je unhealthy.
+- **Što sam naučio:** down cuva podatke down -v ih brise. pg postavlja usera i lozinku samo pri prvom pokretanju na praznom volumenu.
