@@ -103,12 +103,12 @@ Svaka mapa ima svoj `README.md` sa svrhom i uputama.
 Kopiraj u issue ili ga ažuriraj ovdje kako napreduješ.
 
 ### Checkpoint 1 (7. tjedan)
-- [ ] Aplikacija s tri komponente: API + baza + Redis, `/health` provjerava obje veze
-- [ ] `Dockerfile` s multi-stage buildom, image manji od 300 MB
-- [ ] `compose.yaml` — cijeli stack se diže s `docker compose up`
-- [ ] CI pipeline: lint + testovi + build imagea na svaki PR
-- [ ] Push imagea u GHCR na merge u `main`
-- [ ] Branch protection na `main` (obavezan PR + zeleni CI)
+- [x] Aplikacija s tri komponente: API + baza + Redis, `/health` provjerava obje veze
+- [x] `Dockerfile` s multi-stage buildom, image manji od 300 MB
+- [x] `compose.yaml` — cijeli stack se diže s `docker compose up`
+- [x] CI pipeline: lint + testovi + build imagea na svaki PR
+- [x] Push imagea u GHCR na merge u `main`
+- [x] Branch protection na `main` (obavezan PR + zeleni CI)
 
 ### Checkpoint 2 (13. tjedan)
 - [ ] Ansible playbook koji priprema okruženje
@@ -166,8 +166,6 @@ docker run --rm praktikum-api whoami   # app (ne root)
 ```
 
 Multi-stage build: `builder` instalira ovisnosti u venv (`/opt/venv`), runtime image dobiva samo gotov venv i `main.py` i radi kao korisnik `app`.
-
-Multistage build: builder instalira ovisnosti u venv, runtime image dobiva samo gotov venv i main.py i radi kao korisnik app
 
 
 ### Endpointi
