@@ -19,7 +19,7 @@ RUN useradd --create-home --uid 1000 app
 COPY --from=builder /opt/venv /opt/venv
 
 WORKDIR /app
-COPY mainnnn.py .
+COPY main.py .
 
 USER app
 

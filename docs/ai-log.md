@@ -61,3 +61,11 @@ Ocjenjuje se **iskrenost i kritičnost**, ne koliko si AI koristio.
 - **Što je predložio:** Da API ne krece prije pg i Redis
 - **Što sam provjerio / ispravio:** password auth failed. Ne kuzim zasto i onda mi je claude prosao kroz projekt i uzrok je bio volumen 'praktikum-reka-pgdata' je ostao od ranijeg pokusaja sa starom lozinkom. a pg cita 'POSTGRES_PASSWORD' samo kad je volumen prazan. Rijesila sam se volumena sa docker compose down -v. Provjerila sam da li dokument ostaje nakon down + up (radi). Ako je redis down API je unhealthy.
 - **Što sam naučio:** down cuva podatke down -v ih brise. pg postavlja usera i lozinku samo pri prvom pokretanju na praznom volumenu.
+
+### 2026-12-23 · lab-05 · Docker Compose
+
+- **Alat:** (Claude)
+- **Za što:** dodavanje build job u GH Actions
+- **Što je predložio:** Da slomim Dockerfile da bi provjerila kako radi
+- **Što sam provjerio / ispravio:** Shvatila da CI ne krene dok ne otvorim PR jer se workflow pokrece samo na 'pull_request' i na push 'main'
+- **Što sam naučio:** svaki job krece na praznom stroju (zato treba vlastiti checkout). 'needs' odreduje redoslijed jobova, verzije actions se pinaju ('@v4') i CI sada hvata i pokvaren Dockerfile, a ne samo pokvarene testove.
