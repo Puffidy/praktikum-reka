@@ -179,3 +179,11 @@ Multistage build: builder instalira ovisnosti u venv, runtime image dobiva samo 
 | GET | `/documents/{id}` | vraca dokument ili `404` |
 | GET | `/search?q=...` | pretraga po naslovu i sadrzaju; rezultat se cachea u Redisu 60 s; ako Redis ne radi, pretrazuje bazu direktno |
 
+### Image u registryju
+
+Na svaki merge u `main` CI pusha image u GHCR: `ghcr.io/puffidy/praktikum-reka` (tagovi `latest` i `sha-<commit>`). Paket je privatan.
+
+    docker pull --platform linux/amd64 ghcr.io/puffidy/praktikum-reka:latest
+
+(`--platform` je potreban na Apple Silicon Macu jer CI builda samo amd64.)
+
