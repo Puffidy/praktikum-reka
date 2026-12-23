@@ -133,21 +133,30 @@ Kopiraj u issue ili ga ažuriraj ovdje kako napreduješ.
 - **Komponente:** API, PostgreSQL, Redis (cache rezultata pretrage). Nakon checkpointa 1: MinIO, Kafka + worker, Elasticsearch, React FE + shadcn library
 - **Stack (jezik, baza…):** py 3.12 + FastAPI, PostgreSQL 16, Redis 7
 
-### Pokretanje
+### Pokretanje (Docker Compose)
+
+### Pokretanje (Docker Compose)
 
 ```bash
-cp .env.example .env            # po želji promijeni lozinku u .env
-make install                    # jednom: .venv + ovisnosti
-source .venv/bin/activate       # u svakom novom terminalu
-
-docker run -d --name pg --env-file .env -p 5432:5432 postgres:16
-docker run -d --name redis -p 6379:6379 redis:7
-docker exec pg pg_isready -U <POSTGRES_USER>   # čekaj "accepting connections"
-
-make run                        # API na http://localhost:8000, Swagger na /docs
-make test                       # testovi (SQLite + fakeredis, ne trebaju Docker)
+cp .env.example .env                    # po zelji promijeni lozinku u .env
+docker compose up -d --build --wait     # API na http://localhost:8000, Swagger na /docs
+docker compose ps                       # api, pg i redis moraju biti (healthy)
+docker compose logs -f api              # logovi API-ja
+docker compose down                     # ugasi stack (podaci ostaju u volumenu pgdata)
 ```
 
+`docker compose down -v` brise i volumen, tj. sve podatke u bazi. Postgres cita `POSTGRES_USER` i `POSTGRES_PASSWORD` samo kad je volumen prazan — ako promijenis lozinku u `.env`, moras obrisati volumen.
+
+### Razvoj bez Dockera za API
+
+```bash
+make install                    # jednom: .venv + ovisnosti
+source .venv/bin/activate       # u svakom novom terminalu
+docker compose up -d pg redis   # samo baza i Redis
+make run                        # API s --reload na http://localhost:8000
+make test                       # testovi (SQLite + fakeredis, ne trebaju Docker)
+make lint
+```
 
 ### Docker image
 
@@ -155,19 +164,19 @@ make test                       # testovi (SQLite + fakeredis, ne trebaju Docker
 docker build -t praktikum-api app/
 docker image ls praktikum-api          # < 300 MB
 docker run --rm praktikum-api whoami   # app (ne root)
-
-docker run --rm --name api -p 8000:8000 --env-file .env \
-  -e POSTGRES_HOST=host.docker.internal \
-  -e REDIS_URL=redis://host.docker.internal:6379/0 \
-  praktikum-api
 ```
+
+Multi-stage build: `builder` instalira ovisnosti u venv (`/opt/venv`), runtime image dobiva samo gotov venv i `main.py` i radi kao korisnik `app`.
 
 Multistage build: builder instalira ovisnosti u venv, runtime image dobiva samo gotov venv i main.py i radi kao korisnik app
 
 
-| Metoda | Putanja | Što radi |
+### Endpointi
+
+| Metoda | Putanja | Sto radi |
 | --- | --- | --- |
-| GET | `/health` | provjerava PostgreSQL i Redis; `503` ako nešto ne radi |
+| GET | `/health` | provjerava PostgreSQL i Redis; `503` ako nesto ne radi |
 | POST | `/documents` | sprema dokument (`title`, `content`) |
-| GET | `/documents/{id}` | vraća dokument ili `404` |
-| GET | `/search?q=...` | pretraga po naslovu i sadržaju; rezultat se cachea u Redisu 60 s; ako Redis ne radi, pretražuje bazu direktno |
+| GET | `/documents/{id}` | vraca dokument ili `404` |
+| GET | `/search?q=...` | pretraga po naslovu i sadrzaju; rezultat se cachea u Redisu 60 s; ako Redis ne radi, pretrazuje bazu direktno |
+
