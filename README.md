@@ -133,7 +133,6 @@ Kopiraj u issue ili ga ažuriraj ovdje kako napreduješ.
 - **Komponente:** API, PostgreSQL, Redis (cache rezultata pretrage). Nakon checkpointa 1: MinIO, Kafka + worker, Elasticsearch, React FE + shadcn library
 - **Stack (jezik, baza…):** py 3.12 + FastAPI, PostgreSQL 16, Redis 7
 
-### Pokretanje (Docker Compose)
 
 ### Pokretanje (Docker Compose)
 
